@@ -347,6 +347,12 @@ async def test_config_flow(hass, env):
     configure = hass.config_entries.flow.async_configure
     result = await configure(result["flow_id"], base)
     assert result["errors"] == {"base": "grid_missing"}
+    hass.states.async_set("sensor.energy", 5, {"unit_of_measurement": "kWh"})
+    result = await configure(result["flow_id"], {**base, "grid_power": "sensor.energy"})
+    assert result["errors"] == {"grid_power": "unit"}
+    fields = {str(key): value for key, value in result["data_schema"].schema.items()}
+    assert "device_class" not in fields["grid_power"].config
+    env.grid(0)  # a sensor without device class
     result = await configure(result["flow_id"], {**base, "grid_power": "sensor.grid"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()

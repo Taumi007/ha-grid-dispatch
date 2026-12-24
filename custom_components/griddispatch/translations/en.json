@@ -32,7 +32,8 @@
     },
     "error": {
       "grid_both": "Choose either one sensor for both directions or the two separate ones, not all three.",
-      "grid_missing": "The grid power is needed: one sensor for both directions, or import and export."
+      "grid_missing": "The grid power is needed: one sensor for both directions, or import and export.",
+      "unit": "This sensor has the wrong unit. Power needs W or kW, state of charge %."
     },
     "abort": {
       "single_instance_allowed": "Already set up."
@@ -70,7 +71,8 @@
     },
     "error": {
       "grid_both": "Choose either one sensor for both directions or the two separate ones, not all three.",
-      "grid_missing": "The grid power is needed: one sensor for both directions, or import and export."
+      "grid_missing": "The grid power is needed: one sensor for both directions, or import and export.",
+      "unit": "This sensor has the wrong unit. Power needs W or kW, state of charge %."
     }
   },
   "config_subentries": {
@@ -218,7 +220,8 @@
       "error": {
         "range": "The minimum must be above 0 and not above the maximum.",
         "no_price": "Choose a price sensor in the integration options first.",
-        "deadline_needed": "Planning by price needs a time to be done by."
+        "deadline_needed": "Planning by price needs a time to be done by.",
+        "unit": "This sensor has the wrong unit. Power needs W or kW, state of charge %."
       },
       "abort": {
         "reconfigure_successful": "Saved"
@@ -262,6 +265,9 @@
       },
       "abort": {
         "reconfigure_successful": "Saved"
+      },
+      "error": {
+        "unit": "Needs a sensor in W, kW or A."
       }
     },
     "battery": {
@@ -302,6 +308,9 @@
       },
       "abort": {
         "reconfigure_successful": "Saved"
+      },
+      "error": {
+        "unit": "This sensor has the wrong unit. Power needs W or kW, state of charge %."
       }
     }
   },

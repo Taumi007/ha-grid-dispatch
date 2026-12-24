@@ -32,7 +32,8 @@
     },
     "error": {
       "grid_both": "Entweder den einen Sensor für beide Richtungen oder die zwei getrennten wählen, nicht alle drei.",
-      "grid_missing": "Die Netzleistung wird gebraucht: ein Sensor für beide Richtungen, oder Bezug und Einspeisung."
+      "grid_missing": "Die Netzleistung wird gebraucht: ein Sensor für beide Richtungen, oder Bezug und Einspeisung.",
+      "unit": "Dieser Sensor hat die falsche Einheit. Leistung braucht W oder kW, Ladestand %."
     },
     "abort": {
       "single_instance_allowed": "Bereits eingerichtet."
@@ -70,7 +71,8 @@
     },
     "error": {
       "grid_both": "Entweder den einen Sensor für beide Richtungen oder die zwei getrennten wählen, nicht alle drei.",
-      "grid_missing": "Die Netzleistung wird gebraucht: ein Sensor für beide Richtungen, oder Bezug und Einspeisung."
+      "grid_missing": "Die Netzleistung wird gebraucht: ein Sensor für beide Richtungen, oder Bezug und Einspeisung.",
+      "unit": "Dieser Sensor hat die falsche Einheit. Leistung braucht W oder kW, Ladestand %."
     }
   },
   "config_subentries": {
@@ -218,7 +220,8 @@
       "error": {
         "range": "Das Minimum muss über 0 und darf nicht über dem Maximum liegen.",
         "no_price": "Zuerst in den Optionen der Integration einen Preissensor wählen.",
-        "deadline_needed": "Zum Planen nach Preis wird „Fertig bis“ gebraucht."
+        "deadline_needed": "Zum Planen nach Preis wird „Fertig bis“ gebraucht.",
+        "unit": "Dieser Sensor hat die falsche Einheit. Leistung braucht W oder kW, Ladestand %."
       },
       "abort": {
         "reconfigure_successful": "Gespeichert"
@@ -262,6 +265,9 @@
       },
       "abort": {
         "reconfigure_successful": "Gespeichert"
+      },
+      "error": {
+        "unit": "Braucht einen Sensor in W, kW oder A."
       }
     },
     "battery": {
@@ -302,6 +308,9 @@
       },
       "abort": {
         "reconfigure_successful": "Gespeichert"
+      },
+      "error": {
+        "unit": "Dieser Sensor hat die falsche Einheit. Leistung braucht W oder kW, Ladestand %."
       }
     }
   },

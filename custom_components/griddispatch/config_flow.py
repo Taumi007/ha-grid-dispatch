@@ -14,19 +14,28 @@ from homeassistant.config_entries import (
     OptionsFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import CONF_NAME
-from homeassistant.core import callback
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, CONF_NAME
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector as sel
 
 from . import const as c
 from .core.model import Kind
 
 
-def _entity(domains: list[str], device_class: list[str] | None = None) -> sel.EntitySelector:
-    config: dict[str, Any] = {"domain": domains}
-    if device_class:
-        config["device_class"] = device_class
-    return sel.EntitySelector(sel.EntitySelectorConfig(**config))
+def _entity(domains: list[str]) -> sel.EntitySelector:
+    return sel.EntitySelector(sel.EntitySelectorConfig(domain=domains))
+
+
+def wrong_units(
+    hass: HomeAssistant, data: Mapping[str, Any], fields: Mapping[str, tuple[str, ...]]
+) -> dict[str, str]:
+    """Check the unit instead of the device class, which many template sensors do not set."""
+    errors = {}
+    for field, units in fields.items():
+        state = hass.states.get(data[field]) if data.get(field) else None
+        if state and state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) not in units:
+            errors[field] = "unit"
+    return errors
 
 
 def _number(low: float, high: float, unit: str | None = None, step: Any = 1) -> sel.NumberSelector:
@@ -41,7 +50,9 @@ def _number(low: float, high: float, unit: str | None = None, step: Any = 1) -> 
     return sel.NumberSelector(sel.NumberSelectorConfig(**config))
 
 
-POWER = _entity(["sensor"], ["power"])
+SENSOR = _entity(["sensor"])
+POWER_UNITS = ("W", "kW", "MW")
+CURRENT_UNITS = ("A", "mA")
 WATT = _number(0, 100000, "W")
 MINUTES = _number(0, 1440, "min")
 PHASES = sel.SelectSelector(
@@ -50,11 +61,11 @@ PHASES = sel.SelectSelector(
 
 HOUSE = vol.Schema(
     {
-        vol.Optional(c.CONF_GRID_POWER): POWER,
+        vol.Optional(c.CONF_GRID_POWER): SENSOR,
         vol.Optional(c.CONF_GRID_INVERT, default=False): bool,
-        vol.Optional(c.CONF_GRID_IMPORT): POWER,
-        vol.Optional(c.CONF_GRID_EXPORT): POWER,
-        vol.Optional(c.CONF_PV_POWER): POWER,
+        vol.Optional(c.CONF_GRID_IMPORT): SENSOR,
+        vol.Optional(c.CONF_GRID_EXPORT): SENSOR,
+        vol.Optional(c.CONF_PV_POWER): SENSOR,
         vol.Optional(c.CONF_PRICE): _entity(["sensor", "input_number", "number"]),
         vol.Optional(c.CONF_MAX_IMPORT): WATT,
         vol.Required(c.CONF_VOLTAGE, default=230): _number(100, 260, "V"),
@@ -67,21 +78,22 @@ HOUSE = vol.Schema(
 )
 
 
-def check_house(data: Mapping[str, Any]) -> dict[str, str]:
+def check_house(hass: HomeAssistant, data: Mapping[str, Any]) -> dict[str, str]:
     single = bool(data.get(c.CONF_GRID_POWER))
     pair = bool(data.get(c.CONF_GRID_IMPORT)), bool(data.get(c.CONF_GRID_EXPORT))
     if single and any(pair):
         return {"base": "grid_both"}
     if not single and not all(pair):
         return {"base": "grid_missing"}
-    return {}
+    fields = (c.CONF_GRID_POWER, c.CONF_GRID_IMPORT, c.CONF_GRID_EXPORT, c.CONF_PV_POWER)
+    return wrong_units(hass, data, dict.fromkeys(fields, POWER_UNITS))
 
 
 class GridDispatchConfigFlow(ConfigFlow, domain=c.DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors = {} if user_input is None else check_house(user_input)
+        errors = {} if user_input is None else check_house(self.hass, user_input)
         if user_input is not None and not errors:
             return self.async_create_entry(title=c.NAME, data={}, options=user_input)
         return self.async_show_form(
@@ -109,7 +121,7 @@ class GridDispatchConfigFlow(ConfigFlow, domain=c.DOMAIN):
 
 class HouseOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors = {} if user_input is None else check_house(user_input)
+        errors = {} if user_input is None else check_house(self.hass, user_input)
         if user_input is not None and not errors:
             return self.async_create_entry(data=user_input)
         return self.async_show_form(
@@ -155,6 +167,9 @@ class _Flow(ConfigSubentryFlow):
 
 
 class LimitFlow(_Flow):
+    def _check(self, data: Mapping[str, Any]) -> dict[str, str]:
+        return wrong_units(self.hass, data, {c.CONF_SENSOR: POWER_UNITS + CURRENT_UNITS})
+
     def _schema(self) -> vol.Schema:
         return vol.Schema(
             {
@@ -162,7 +177,7 @@ class LimitFlow(_Flow):
                 vol.Required(c.CONF_CURRENT, default=16): _number(1, 250, "A", 0.5),
                 vol.Required(c.CONF_PHASES, default="1"): PHASES,
                 vol.Required(c.CONF_MARGIN, default=10): _number(0, 50, "%"),
-                vol.Optional(c.CONF_SENSOR): _entity(["sensor"], ["power", "current"]),
+                vol.Optional(c.CONF_SENSOR): SENSOR,
             }
         )
 
@@ -176,13 +191,17 @@ class LimitFlow(_Flow):
 
 
 class BatteryFlow(_Flow):
+    def _check(self, data: Mapping[str, Any]) -> dict[str, str]:
+        units = {c.CONF_BATTERY_POWER: POWER_UNITS, c.CONF_SOC: ("%",)}
+        return wrong_units(self.hass, data, units)
+
     def _schema(self) -> vol.Schema:
         return vol.Schema(
             {
                 vol.Required(CONF_NAME): str,
-                vol.Required(c.CONF_BATTERY_POWER): POWER,
+                vol.Required(c.CONF_BATTERY_POWER): SENSOR,
                 vol.Optional(c.CONF_BATTERY_INVERT, default=False): bool,
-                vol.Required(c.CONF_SOC): _entity(["sensor"], ["battery"]),
+                vol.Required(c.CONF_SOC): SENSOR,
                 vol.Required(c.CONF_PRIORITY_SOC, default=80): _number(0, 100, "%"),
                 vol.Required(c.CONF_MAX_CHARGE): WATT,
             }
@@ -211,7 +230,7 @@ class LoadFlow(_Flow):
                 return {c.CONF_BY_PRICE: "no_price"}
             if self.kind is Kind.JOB and not data.get(c.CONF_DEADLINE):
                 return {c.CONF_DEADLINE: "deadline_needed"}
-        return {}
+        return wrong_units(self.hass, data, {c.CONF_POWER: POWER_UNITS})
 
     def _schema(self) -> vol.Schema:
         kind = self.kind
@@ -236,7 +255,7 @@ class LoadFlow(_Flow):
             fields[vol.Required(c.CONF_DURATION, default=120)] = _number(1, 1440, "min")
         if kind is not Kind.VARIABLE:
             fields[vol.Required(c.CONF_NOMINAL)] = _number(1, 100000, "W")
-        fields[vol.Optional(c.CONF_POWER)] = POWER
+        fields[vol.Optional(c.CONF_POWER)] = SENSOR
         fields[vol.Required(c.CONF_PHASES, default="1")] = PHASES
         fields[vol.Required(c.CONF_PRIORITY, default=50)] = _number(1, 100)
         fields[vol.Required(c.CONF_SHARE, default=100)] = _number(5, 100, "%")
