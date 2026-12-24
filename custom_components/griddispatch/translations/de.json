@@ -1,0 +1,390 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hausanschluss",
+        "description": "Welcher Sensor misst die Leistung am Netzanschluss?",
+        "data": {
+          "grid_power": "Netzleistung",
+          "grid_invert": "Positive Werte bedeuten Einspeisung",
+          "grid_import": "Netzbezug (falls getrennt)",
+          "grid_export": "Einspeisung (falls getrennt)",
+          "pv_power": "PV-Leistung",
+          "price": "Strompreis",
+          "max_import": "Maximaler Netzbezug",
+          "voltage": "Spannung je Phase",
+          "on_delay": "Einschaltverzögerung",
+          "off_delay": "Ausschaltverzögerung",
+          "start_margin": "Reserve beim Einschalten",
+          "import_tolerance": "Geduldeter Netzbezug im Betrieb",
+          "override_minutes": "Pause nach Handbedienung"
+        },
+        "data_description": {
+          "grid_power": "Ein Sensor für beide Richtungen, positiv bei Netzbezug.",
+          "pv_power": "Nur zur Anzeige. Der Überschuss wird aus der Netzleistung berechnet.",
+          "price": "Liefert der Sensor auch kommende Preise, lassen sich Geräte in die günstigsten Stunden legen.",
+          "max_import": "Darüber startet nichts; wird er überschritten, schalten die unwichtigsten Geräte ab. Ersetzt keine Sicherung.",
+          "on_delay": "So lange muss der Überschuss anhalten, bevor ein Gerät startet.",
+          "off_delay": "So lange darf der Überschuss fehlen, etwa wegen einer Wolke.",
+          "override_minutes": "Wird ein Gerät von Hand geschaltet, bleibt es so lange unangetastet. 0 schaltet das ab."
+        }
+      }
+    },
+    "error": {
+      "grid_both": "Entweder den einen Sensor für beide Richtungen oder die zwei getrennten wählen, nicht alle drei.",
+      "grid_missing": "Die Netzleistung wird gebraucht: ein Sensor für beide Richtungen, oder Bezug und Einspeisung."
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hausanschluss",
+        "data": {
+          "grid_power": "Netzleistung",
+          "grid_invert": "Positive Werte bedeuten Einspeisung",
+          "grid_import": "Netzbezug (falls getrennt)",
+          "grid_export": "Einspeisung (falls getrennt)",
+          "pv_power": "PV-Leistung",
+          "price": "Strompreis",
+          "max_import": "Maximaler Netzbezug",
+          "voltage": "Spannung je Phase",
+          "on_delay": "Einschaltverzögerung",
+          "off_delay": "Ausschaltverzögerung",
+          "start_margin": "Reserve beim Einschalten",
+          "import_tolerance": "Geduldeter Netzbezug im Betrieb",
+          "override_minutes": "Pause nach Handbedienung"
+        },
+        "data_description": {
+          "grid_power": "Ein Sensor für beide Richtungen, positiv bei Netzbezug.",
+          "pv_power": "Nur zur Anzeige. Der Überschuss wird aus der Netzleistung berechnet.",
+          "price": "Liefert der Sensor auch kommende Preise, lassen sich Geräte in die günstigsten Stunden legen.",
+          "max_import": "Darüber startet nichts; wird er überschritten, schalten die unwichtigsten Geräte ab. Ersetzt keine Sicherung.",
+          "on_delay": "So lange muss der Überschuss anhalten, bevor ein Gerät startet.",
+          "off_delay": "So lange darf der Überschuss fehlen, etwa wegen einer Wolke.",
+          "override_minutes": "Wird ein Gerät von Hand geschaltet, bleibt es so lange unangetastet. 0 schaltet das ab."
+        }
+      }
+    },
+    "error": {
+      "grid_both": "Entweder den einen Sensor für beide Richtungen oder die zwei getrennten wählen, nicht alle drei.",
+      "grid_missing": "Die Netzleistung wird gebraucht: ein Sensor für beide Richtungen, oder Bezug und Einspeisung."
+    }
+  },
+  "config_subentries": {
+    "load": {
+      "initiate_flow": {
+        "user": "Gerät hinzufügen",
+        "reconfigure": "Bearbeiten"
+      },
+      "entry_type": "Gerät",
+      "step": {
+        "user": {
+          "title": "Was für ein Gerät?",
+          "menu_options": {
+            "switch": "Ein und aus, etwa Boiler oder Pumpe",
+            "variable": "Regelbare Leistung, etwa Wallbox oder Heizstab",
+            "job": "Programm, das einmal durchläuft, etwa Geschirrspüler",
+            "release": "Nur Freigabesignal, für eigene Automationen"
+          }
+        },
+        "switch": {
+          "title": "Schaltbares Gerät",
+          "description": "Ein neues Gerät beginnt im Schattenmodus: Es zeigt, was passieren würde, schaltet aber nichts.",
+          "data": {
+            "name": "Name",
+            "control": "Schalter",
+            "nominal_power": "Leistung im Betrieb",
+            "power": "Leistungssensor",
+            "phases": "Phasen",
+            "priority": "Priorität",
+            "surplus_share": "Nötiger Überschuss",
+            "max_price": "Auch laufen bis zu diesem Preis",
+            "min_on": "Mindestlaufzeit",
+            "min_off": "Mindestpause",
+            "min_runtime": "Nötige Laufzeit pro Tag",
+            "deadline": "Fertig bis",
+            "plan_by_price": "Günstigste Stunden nutzen",
+            "limits": "Hinter diesen Limits"
+          },
+          "data_description": {
+            "nominal_power": "Höchste übliche Leistung. Mit Leistungssensor zählt im Betrieb der gemessene Wert.",
+            "power": "Empfohlen. Ohne Sensor ist die Leistung nur geschätzt.",
+            "priority": "1 kommt zuerst dran. Später im Panel änderbar.",
+            "surplus_share": "Unter 100 % startet das Gerät auch, wenn ein Teil aus dem Netz kommt.",
+            "max_price": "In der Einheit des Preissensors. Leer lassen, um den Preis zu ignorieren.",
+            "min_runtime": "Reicht der Überschuss nicht, wird der Rest rechtzeitig mit Netzstrom nachgeholt. 0 für keine.",
+            "deadline": "Ein Tag zählt von Frist zu Frist, ohne Frist bis Mitternacht.",
+            "plan_by_price": "Ist vor der Frist Netzstrom nötig, dann in den günstigsten statt in den letzten Stunden. Braucht einen Preissensor mit Vorschau."
+          }
+        },
+        "variable": {
+          "title": "Regelbares Gerät",
+          "description": "Minimum, Maximum und Schrittweite in der Einheit der Stellgröße. W, kW und A werden erkannt.",
+          "data": {
+            "name": "Name",
+            "control": "Stellgröße",
+            "enable": "Schalter zum Einschalten",
+            "minimum": "Minimum",
+            "maximum": "Maximum",
+            "step": "Schrittweite",
+            "power": "Leistungssensor",
+            "phases": "Phasen",
+            "priority": "Priorität",
+            "surplus_share": "Nötiger Überschuss",
+            "max_price": "Auch laufen bis zu diesem Preis",
+            "min_on": "Mindestlaufzeit",
+            "min_off": "Mindestpause",
+            "min_runtime": "Nötige Laufzeit pro Tag",
+            "deadline": "Fertig bis",
+            "plan_by_price": "Günstigste Stunden nutzen",
+            "limits": "Hinter diesen Limits"
+          },
+          "data_description": {
+            "enable": "Ohne Schalter wird zum Stoppen der kleinste Wert gesetzt. Das klappt nur, wenn das Gerät dann wirklich stoppt.",
+            "power": "Empfohlen. Ohne Sensor ist die Leistung nur geschätzt.",
+            "priority": "1 kommt zuerst dran. Später im Panel änderbar.",
+            "surplus_share": "Unter 100 % startet das Gerät auch, wenn ein Teil aus dem Netz kommt.",
+            "max_price": "In der Einheit des Preissensors. Leer lassen, um den Preis zu ignorieren.",
+            "min_runtime": "Reicht der Überschuss nicht, wird der Rest rechtzeitig mit Netzstrom nachgeholt. 0 für keine.",
+            "deadline": "Ein Tag zählt von Frist zu Frist, ohne Frist bis Mitternacht.",
+            "plan_by_price": "Ist vor der Frist Netzstrom nötig, dann in den günstigsten statt in den letzten Stunden. Braucht einen Preissensor mit Vorschau."
+          }
+        },
+        "job": {
+          "title": "Programm",
+          "description": "Das Programm wird einmal gestartet und nie unterbrochen.",
+          "data": {
+            "name": "Name",
+            "control": "Startet das Programm",
+            "ready": "Bereit zum Start",
+            "running": "Programm läuft",
+            "duration": "Dauer",
+            "nominal_power": "Leistung im Betrieb",
+            "power": "Leistungssensor",
+            "phases": "Phasen",
+            "priority": "Priorität",
+            "surplus_share": "Nötiger Überschuss",
+            "max_price": "Auch laufen bis zu diesem Preis",
+            "deadline": "Fertig bis",
+            "plan_by_price": "Günstigste Stunden nutzen",
+            "limits": "Hinter diesen Limits"
+          },
+          "data_description": {
+            "control": "Taste, Skript oder Schalter.",
+            "ready": "Ein, wenn gestartet werden darf. Ohne diese Angabe gibt es einen Schalter zum Vormerken.",
+            "running": "Ohne diese Angabe gilt das Programm als laufend, solange der Leistungssensor Verbrauch zeigt, sonst für die angegebene Dauer.",
+            "nominal_power": "Höchste übliche Leistung. Mit Leistungssensor zählt im Betrieb der gemessene Wert.",
+            "power": "Empfohlen. Ohne Sensor ist die Leistung nur geschätzt.",
+            "priority": "1 kommt zuerst dran. Später im Panel änderbar.",
+            "surplus_share": "Unter 100 % startet das Gerät auch, wenn ein Teil aus dem Netz kommt.",
+            "max_price": "In der Einheit des Preissensors. Leer lassen, um den Preis zu ignorieren.",
+            "deadline": "Das Programm startet rechtzeitig, um bis dahin fertig zu sein, notfalls mit Netzstrom.",
+            "plan_by_price": "Ist vor der Frist Netzstrom nötig, dann in den günstigsten statt in den letzten Stunden. Braucht einen Preissensor mit Vorschau."
+          }
+        },
+        "release": {
+          "title": "Freigabesignal",
+          "description": "Geschaltet wird nur der Sensor „Freigegeben“. Den Rest erledigt deine eigene Automation.",
+          "data": {
+            "name": "Name",
+            "nominal_power": "Leistung im Betrieb",
+            "power": "Leistungssensor",
+            "phases": "Phasen",
+            "priority": "Priorität",
+            "surplus_share": "Nötiger Überschuss",
+            "max_price": "Auch laufen bis zu diesem Preis",
+            "min_on": "Mindestlaufzeit",
+            "min_off": "Mindestpause",
+            "min_runtime": "Nötige Laufzeit pro Tag",
+            "deadline": "Fertig bis",
+            "plan_by_price": "Günstigste Stunden nutzen",
+            "limits": "Hinter diesen Limits"
+          },
+          "data_description": {
+            "nominal_power": "Höchste übliche Leistung. Mit Leistungssensor zählt im Betrieb der gemessene Wert.",
+            "power": "Empfohlen. Ohne Sensor ist die Leistung nur geschätzt.",
+            "priority": "1 kommt zuerst dran. Später im Panel änderbar.",
+            "surplus_share": "Unter 100 % startet das Gerät auch, wenn ein Teil aus dem Netz kommt.",
+            "max_price": "In der Einheit des Preissensors. Leer lassen, um den Preis zu ignorieren.",
+            "min_runtime": "Reicht der Überschuss nicht, wird der Rest rechtzeitig mit Netzstrom nachgeholt. 0 für keine.",
+            "deadline": "Ein Tag zählt von Frist zu Frist, ohne Frist bis Mitternacht.",
+            "plan_by_price": "Ist vor der Frist Netzstrom nötig, dann in den günstigsten statt in den letzten Stunden. Braucht einen Preissensor mit Vorschau."
+          }
+        }
+      },
+      "error": {
+        "range": "Das Minimum muss über 0 und darf nicht über dem Maximum liegen.",
+        "no_price": "Zuerst in den Optionen der Integration einen Preissensor wählen.",
+        "deadline_needed": "Zum Planen nach Preis wird „Fertig bis“ gebraucht."
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert"
+      }
+    },
+    "limit": {
+      "initiate_flow": {
+        "user": "Limit hinzufügen",
+        "reconfigure": "Bearbeiten"
+      },
+      "entry_type": "Limit",
+      "step": {
+        "user": {
+          "title": "Limit hinzufügen",
+          "data": {
+            "name": "Name",
+            "max_current": "Strom je Phase",
+            "phases": "Phasen",
+            "margin": "Sicherheitsabstand",
+            "sensor": "Leistungs- oder Stromsensor"
+          },
+          "data_description": {
+            "max_current": "Nennstrom der Sicherung oder der Leitung.",
+            "sensor": "Misst alles hinter diesem Limit. Ein Leistungssensor muss alle Phasen summieren, ein Stromsensor gilt als Strom jeder Phase. Ohne Sensor zählen nur die zugeordneten Geräte."
+          }
+        },
+        "reconfigure": {
+          "title": "Limit bearbeiten",
+          "data": {
+            "name": "Name",
+            "max_current": "Strom je Phase",
+            "phases": "Phasen",
+            "margin": "Sicherheitsabstand",
+            "sensor": "Leistungs- oder Stromsensor"
+          },
+          "data_description": {
+            "max_current": "Nennstrom der Sicherung oder der Leitung.",
+            "sensor": "Misst alles hinter diesem Limit. Ein Leistungssensor muss alle Phasen summieren, ein Stromsensor gilt als Strom jeder Phase. Ohne Sensor zählen nur die zugeordneten Geräte."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert"
+      }
+    },
+    "battery": {
+      "initiate_flow": {
+        "user": "Batterie hinzufügen",
+        "reconfigure": "Bearbeiten"
+      },
+      "entry_type": "Batterie",
+      "step": {
+        "user": {
+          "title": "Batterie hinzufügen",
+          "data": {
+            "name": "Name",
+            "battery_power": "Batterieleistung",
+            "battery_invert": "Positive Werte bedeuten Entladen",
+            "soc": "Ladestand",
+            "priority_soc": "Batterie zuerst bis",
+            "max_charge": "Maximale Ladeleistung"
+          },
+          "data_description": {
+            "priority_soc": "Unter diesem Ladestand behält die Batterie ihre Ladeleistung. Darüber kommen zuerst die Geräte."
+          }
+        },
+        "reconfigure": {
+          "title": "Batterie bearbeiten",
+          "data": {
+            "name": "Name",
+            "battery_power": "Batterieleistung",
+            "battery_invert": "Positive Werte bedeuten Entladen",
+            "soc": "Ladestand",
+            "priority_soc": "Batterie zuerst bis",
+            "max_charge": "Maximale Ladeleistung"
+          },
+          "data_description": {
+            "priority_soc": "Unter diesem Ladestand behält die Batterie ihre Ladeleistung. Darüber kommen zuerst die Geräte."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "released": {
+        "name": "Freigegeben"
+      },
+      "overload": {
+        "name": "Überlast"
+      }
+    },
+    "number": {
+      "priority": {
+        "name": "Priorität"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "shadow": "Schatten",
+          "auto": "Automatik",
+          "on": "Ein",
+          "off": "Aus"
+        }
+      }
+    },
+    "switch": {
+      "automatic": {
+        "name": "Automatische Steuerung"
+      },
+      "armed": {
+        "name": "Vorgemerkt"
+      }
+    },
+    "time": {
+      "deadline": {
+        "name": "Fertig bis"
+      }
+    },
+    "sensor": {
+      "surplus": {
+        "name": "Überschuss"
+      },
+      "remaining": {
+        "name": "Freier Überschuss"
+      },
+      "managed": {
+        "name": "Gesteuerte Leistung"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "forced_on": "Fest eingeschaltet",
+          "surplus": "Läuft mit Überschuss",
+          "price": "Strom ist günstig",
+          "catch_up": "Muss rechtzeitig fertig werden",
+          "planned_slot": "Günstigste Zeit",
+          "job_running": "Programm läuft",
+          "min_on": "Mindestlaufzeit",
+          "stopping": "Überschuss fehlt, stoppt bald",
+          "forced_off": "Fest ausgeschaltet",
+          "waiting_surplus": "Wartet auf Überschuss",
+          "confirming": "Überschuss da, startet gleich",
+          "waiting_slot": "Wartet auf die günstigste Zeit",
+          "min_off": "Mindestpause",
+          "limit": "Limit erreicht",
+          "not_ready": "Nicht bereit",
+          "no_data": "Messwert fehlt",
+          "manual": "Von Hand geschaltet",
+          "unavailable": "Gerät nicht erreichbar"
+        }
+      },
+      "runtime": {
+        "name": "Laufzeit"
+      },
+      "target": {
+        "name": "Sollleistung"
+      },
+      "headroom": {
+        "name": "Reserve"
+      }
+    }
+  }
+}

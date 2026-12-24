@@ -1,0 +1,15 @@
+{
+  "domain": "griddispatch",
+  "name": "GridDispatch",
+  "after_dependencies": ["frontend", "http", "panel_custom"],
+  "codeowners": ["@Taumi007"],
+  "config_flow": true,
+  "dependencies": ["websocket_api"],
+  "documentation": "https://github.com/Taumi007/ha-grid-dispatch",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Taumi007/ha-grid-dispatch/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0-beta.1"
+}

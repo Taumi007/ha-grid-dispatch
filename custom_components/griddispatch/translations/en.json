@@ -1,0 +1,390 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "House connection",
+        "description": "Which sensor measures the power at the grid connection?",
+        "data": {
+          "grid_power": "Grid power",
+          "grid_invert": "Positive values mean feed-in",
+          "grid_import": "Grid import (if separate)",
+          "grid_export": "Grid export (if separate)",
+          "pv_power": "PV power",
+          "price": "Electricity price",
+          "max_import": "Maximum grid import",
+          "voltage": "Voltage per phase",
+          "on_delay": "Start delay",
+          "off_delay": "Stop delay",
+          "start_margin": "Extra surplus needed to start",
+          "import_tolerance": "Accepted grid import while running",
+          "override_minutes": "Pause after manual switching"
+        },
+        "data_description": {
+          "grid_power": "One sensor for both directions, positive while importing.",
+          "pv_power": "Only shown in the panel. The surplus is calculated from the grid power.",
+          "price": "If the sensor also lists upcoming prices, loads can be planned into the cheapest hours.",
+          "max_import": "No start above it; if it is exceeded, the least important loads are switched off. Not a replacement for a fuse.",
+          "on_delay": "How long the surplus has to last before a load starts.",
+          "off_delay": "How long the surplus may be missing, for example because of a cloud.",
+          "override_minutes": "When a load is switched by hand, it is left alone for this long. 0 turns this off."
+        }
+      }
+    },
+    "error": {
+      "grid_both": "Choose either one sensor for both directions or the two separate ones, not all three.",
+      "grid_missing": "The grid power is needed: one sensor for both directions, or import and export."
+    },
+    "abort": {
+      "single_instance_allowed": "Already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "House connection",
+        "data": {
+          "grid_power": "Grid power",
+          "grid_invert": "Positive values mean feed-in",
+          "grid_import": "Grid import (if separate)",
+          "grid_export": "Grid export (if separate)",
+          "pv_power": "PV power",
+          "price": "Electricity price",
+          "max_import": "Maximum grid import",
+          "voltage": "Voltage per phase",
+          "on_delay": "Start delay",
+          "off_delay": "Stop delay",
+          "start_margin": "Extra surplus needed to start",
+          "import_tolerance": "Accepted grid import while running",
+          "override_minutes": "Pause after manual switching"
+        },
+        "data_description": {
+          "grid_power": "One sensor for both directions, positive while importing.",
+          "pv_power": "Only shown in the panel. The surplus is calculated from the grid power.",
+          "price": "If the sensor also lists upcoming prices, loads can be planned into the cheapest hours.",
+          "max_import": "No start above it; if it is exceeded, the least important loads are switched off. Not a replacement for a fuse.",
+          "on_delay": "How long the surplus has to last before a load starts.",
+          "off_delay": "How long the surplus may be missing, for example because of a cloud.",
+          "override_minutes": "When a load is switched by hand, it is left alone for this long. 0 turns this off."
+        }
+      }
+    },
+    "error": {
+      "grid_both": "Choose either one sensor for both directions or the two separate ones, not all three.",
+      "grid_missing": "The grid power is needed: one sensor for both directions, or import and export."
+    }
+  },
+  "config_subentries": {
+    "load": {
+      "initiate_flow": {
+        "user": "Add load",
+        "reconfigure": "Edit"
+      },
+      "entry_type": "Load",
+      "step": {
+        "user": {
+          "title": "What kind of load?",
+          "menu_options": {
+            "switch": "On and off, such as a boiler or a pump",
+            "variable": "Adjustable power, such as a wallbox or a heating element",
+            "job": "Program that runs once, such as a dishwasher",
+            "release": "Signal only, for your own automations"
+          }
+        },
+        "switch": {
+          "title": "On/off load",
+          "description": "A new load starts in shadow mode: it shows what would happen but switches nothing.",
+          "data": {
+            "name": "Name",
+            "control": "Switch",
+            "nominal_power": "Power when running",
+            "power": "Power sensor",
+            "phases": "Phases",
+            "priority": "Priority",
+            "surplus_share": "Surplus needed",
+            "max_price": "Also run up to this price",
+            "min_on": "Minimum time on",
+            "min_off": "Minimum time off",
+            "min_runtime": "Runtime needed per day",
+            "deadline": "Done by",
+            "plan_by_price": "Use the cheapest hours",
+            "limits": "Behind these limits"
+          },
+          "data_description": {
+            "nominal_power": "Highest usual power. With a power sensor the measured value is used while running.",
+            "power": "Recommended. Without it the power is only an estimate.",
+            "priority": "1 is served first. Can be changed later in the panel.",
+            "surplus_share": "Below 100 % the load also starts when part of its power comes from the grid.",
+            "max_price": "In the unit of the price sensor. Leave empty to ignore the price.",
+            "min_runtime": "If the surplus is not enough, the rest is made up from the grid in time. 0 for none.",
+            "deadline": "A day counts from one deadline to the next, without one until midnight.",
+            "plan_by_price": "If grid power is needed before the deadline, take the cheapest hours instead of the last ones. Needs a price sensor with a forecast."
+          }
+        },
+        "variable": {
+          "title": "Adjustable load",
+          "description": "Minimum, maximum and step are in the unit of the control entity. W, kW and A are understood.",
+          "data": {
+            "name": "Name",
+            "control": "Setpoint",
+            "enable": "Switch to enable it",
+            "minimum": "Minimum",
+            "maximum": "Maximum",
+            "step": "Step",
+            "power": "Power sensor",
+            "phases": "Phases",
+            "priority": "Priority",
+            "surplus_share": "Surplus needed",
+            "max_price": "Also run up to this price",
+            "min_on": "Minimum time on",
+            "min_off": "Minimum time off",
+            "min_runtime": "Runtime needed per day",
+            "deadline": "Done by",
+            "plan_by_price": "Use the cheapest hours",
+            "limits": "Behind these limits"
+          },
+          "data_description": {
+            "enable": "Without a switch, the setpoint is set to its lowest value to stop. That only works if the device really stops there.",
+            "power": "Recommended. Without it the power is only an estimate.",
+            "priority": "1 is served first. Can be changed later in the panel.",
+            "surplus_share": "Below 100 % the load also starts when part of its power comes from the grid.",
+            "max_price": "In the unit of the price sensor. Leave empty to ignore the price.",
+            "min_runtime": "If the surplus is not enough, the rest is made up from the grid in time. 0 for none.",
+            "deadline": "A day counts from one deadline to the next, without one until midnight.",
+            "plan_by_price": "If grid power is needed before the deadline, take the cheapest hours instead of the last ones. Needs a price sensor with a forecast."
+          }
+        },
+        "job": {
+          "title": "Program",
+          "description": "The program is started once and never interrupted.",
+          "data": {
+            "name": "Name",
+            "control": "Starts the program",
+            "ready": "Ready to start",
+            "running": "Program running",
+            "duration": "Duration",
+            "nominal_power": "Power when running",
+            "power": "Power sensor",
+            "phases": "Phases",
+            "priority": "Priority",
+            "surplus_share": "Surplus needed",
+            "max_price": "Also run up to this price",
+            "deadline": "Done by",
+            "plan_by_price": "Use the cheapest hours",
+            "limits": "Behind these limits"
+          },
+          "data_description": {
+            "control": "Button, script or switch.",
+            "ready": "On when the program may be started. Without it there is a switch to arm the program by hand.",
+            "running": "Without it, a program counts as running while the power sensor shows consumption, or else for its duration.",
+            "nominal_power": "Highest usual power. With a power sensor the measured value is used while running.",
+            "power": "Recommended. Without it the power is only an estimate.",
+            "priority": "1 is served first. Can be changed later in the panel.",
+            "surplus_share": "Below 100 % the load also starts when part of its power comes from the grid.",
+            "max_price": "In the unit of the price sensor. Leave empty to ignore the price.",
+            "deadline": "The program starts early enough to be done by then, with grid power if necessary.",
+            "plan_by_price": "If grid power is needed before the deadline, take the cheapest hours instead of the last ones. Needs a price sensor with a forecast."
+          }
+        },
+        "release": {
+          "title": "Release signal",
+          "description": "Only the “Released” sensor is switched. Your own automation does the rest.",
+          "data": {
+            "name": "Name",
+            "nominal_power": "Power when running",
+            "power": "Power sensor",
+            "phases": "Phases",
+            "priority": "Priority",
+            "surplus_share": "Surplus needed",
+            "max_price": "Also run up to this price",
+            "min_on": "Minimum time on",
+            "min_off": "Minimum time off",
+            "min_runtime": "Runtime needed per day",
+            "deadline": "Done by",
+            "plan_by_price": "Use the cheapest hours",
+            "limits": "Behind these limits"
+          },
+          "data_description": {
+            "nominal_power": "Highest usual power. With a power sensor the measured value is used while running.",
+            "power": "Recommended. Without it the power is only an estimate.",
+            "priority": "1 is served first. Can be changed later in the panel.",
+            "surplus_share": "Below 100 % the load also starts when part of its power comes from the grid.",
+            "max_price": "In the unit of the price sensor. Leave empty to ignore the price.",
+            "min_runtime": "If the surplus is not enough, the rest is made up from the grid in time. 0 for none.",
+            "deadline": "A day counts from one deadline to the next, without one until midnight.",
+            "plan_by_price": "If grid power is needed before the deadline, take the cheapest hours instead of the last ones. Needs a price sensor with a forecast."
+          }
+        }
+      },
+      "error": {
+        "range": "The minimum must be above 0 and not above the maximum.",
+        "no_price": "Choose a price sensor in the integration options first.",
+        "deadline_needed": "Planning by price needs a time to be done by."
+      },
+      "abort": {
+        "reconfigure_successful": "Saved"
+      }
+    },
+    "limit": {
+      "initiate_flow": {
+        "user": "Add limit",
+        "reconfigure": "Edit"
+      },
+      "entry_type": "Limit",
+      "step": {
+        "user": {
+          "title": "Add limit",
+          "data": {
+            "name": "Name",
+            "max_current": "Current per phase",
+            "phases": "Phases",
+            "margin": "Safety margin",
+            "sensor": "Power or current sensor"
+          },
+          "data_description": {
+            "max_current": "Rating of the fuse or the cable.",
+            "sensor": "Measures everything behind this limit. A power sensor has to sum up the phases, a current sensor counts as the current of each phase. Without a sensor only the assigned loads are counted."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit limit",
+          "data": {
+            "name": "Name",
+            "max_current": "Current per phase",
+            "phases": "Phases",
+            "margin": "Safety margin",
+            "sensor": "Power or current sensor"
+          },
+          "data_description": {
+            "max_current": "Rating of the fuse or the cable.",
+            "sensor": "Measures everything behind this limit. A power sensor has to sum up the phases, a current sensor counts as the current of each phase. Without a sensor only the assigned loads are counted."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Saved"
+      }
+    },
+    "battery": {
+      "initiate_flow": {
+        "user": "Add battery",
+        "reconfigure": "Edit"
+      },
+      "entry_type": "Battery",
+      "step": {
+        "user": {
+          "title": "Add battery",
+          "data": {
+            "name": "Name",
+            "battery_power": "Battery power",
+            "battery_invert": "Positive values mean discharging",
+            "soc": "State of charge",
+            "priority_soc": "Battery first up to",
+            "max_charge": "Maximum charge power"
+          },
+          "data_description": {
+            "priority_soc": "Below this state of charge the battery keeps its charge power. Above it, loads come first."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit battery",
+          "data": {
+            "name": "Name",
+            "battery_power": "Battery power",
+            "battery_invert": "Positive values mean discharging",
+            "soc": "State of charge",
+            "priority_soc": "Battery first up to",
+            "max_charge": "Maximum charge power"
+          },
+          "data_description": {
+            "priority_soc": "Below this state of charge the battery keeps its charge power. Above it, loads come first."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Saved"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "released": {
+        "name": "Released"
+      },
+      "overload": {
+        "name": "Overload"
+      }
+    },
+    "number": {
+      "priority": {
+        "name": "Priority"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "shadow": "Shadow",
+          "auto": "Automatic",
+          "on": "On",
+          "off": "Off"
+        }
+      }
+    },
+    "switch": {
+      "automatic": {
+        "name": "Automatic control"
+      },
+      "armed": {
+        "name": "Armed"
+      }
+    },
+    "time": {
+      "deadline": {
+        "name": "Done by"
+      }
+    },
+    "sensor": {
+      "surplus": {
+        "name": "Surplus"
+      },
+      "remaining": {
+        "name": "Unused surplus"
+      },
+      "managed": {
+        "name": "Controlled power"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "forced_on": "Set to on",
+          "surplus": "Running on surplus",
+          "price": "Price is low",
+          "catch_up": "Has to finish in time",
+          "planned_slot": "Cheapest time",
+          "job_running": "Program running",
+          "min_on": "Minimum time on",
+          "stopping": "Surplus missing, about to stop",
+          "forced_off": "Set to off",
+          "waiting_surplus": "Waiting for surplus",
+          "confirming": "Surplus there, about to start",
+          "waiting_slot": "Waiting for the cheapest time",
+          "min_off": "Minimum time off",
+          "limit": "Limit reached",
+          "not_ready": "Not ready",
+          "no_data": "Measurement missing",
+          "manual": "Switched by hand",
+          "unavailable": "Device unavailable"
+        }
+      },
+      "runtime": {
+        "name": "Runtime"
+      },
+      "target": {
+        "name": "Target power"
+      },
+      "headroom": {
+        "name": "Headroom"
+      }
+    }
+  }
+}
